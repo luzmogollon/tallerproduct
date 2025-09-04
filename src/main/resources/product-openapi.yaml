@@ -1,0 +1,223 @@
+openapi: 3.0.3
+info:
+  title: Product Catalog API
+  version: 1.0.0
+  description: API for managing products, stock, and purchases.
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /products:
+    get:
+      summary: Get list of products
+      responses:
+        '200':
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+    post:
+      summary: Register a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+            example:
+              name: "Laptop X200"
+              price: 999.99
+              stock: 10
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+
+  /products/{id}:
+    get:
+      summary: Get product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+    put:
+      summary: Update product data (except stock)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdate'
+            example:
+              name: "Laptop X200 Updated"
+              price: 899.99
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+    delete:
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Product deleted
+        '404':
+          description: Product not found
+
+  /products/{id}/stock:
+    patch:
+      summary: Add stock to product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+                  description: Quantity to add to stock
+            example:
+              quantity: 5
+      responses:
+        '200':
+          description: Stock updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Product not found
+
+  /products/{id}/purchase:
+    post:
+      summary: Purchase product and update stock
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity:
+                  type: integer
+                  description: Quantity to purchase
+            example:
+              quantity: 2
+      responses:
+        '200':
+          description: Purchase successful, stock updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Insufficient stock
+        '404':
+          description: Product not found
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          pattern: '^[a-zA-Z0-9 ]+$'
+        price:
+          type: number
+          format: float
+        stock:
+          type: integer
+      required:
+        - id
+        - name
+        - price
+        - stock
+      example:
+        id: 1
+        name: "Laptop X200"
+        price: 999.99
+        stock: 10
+    ProductCreate:
+      type: object
+      properties:
+        name:
+          type: string
+          pattern: '^[a-zA-Z0-9 ]+$'
+        price:
+          type: number
+          format: float
+        stock:
+          type: integer
+      required:
+        - name
+        - price
+        - stock
+      example:
+        name: "Laptop X200"
+        price: 999.99
+        stock: 10
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          pattern: '^[a-zA-Z0-9 ]+$'
+        price:
+          type: number
+          format: float
+      required:
+        - name
+        - price
+      example:
+        name: "Laptop X200 Updated"
+        price: 899.99
