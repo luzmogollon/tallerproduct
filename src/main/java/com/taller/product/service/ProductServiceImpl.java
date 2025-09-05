@@ -56,4 +56,41 @@ public class ProductServiceImpl implements ProductService {
         return product;
     }
 
+    @Override
+    public Optional<Product> removeFromStock(Integer id, int quantity) {
+        Product product = products.get(id);
+        if (product == null) {
+            return Optional.empty();
+        }
+        int newStock = product.getStock() - quantity;
+        if (newStock < 0) {
+            throw new RuntimeException("No hay stock disponible para el producto");
+        }
+        Product updatedProduct = new Product(
+            product.getId(),
+            product.getName(),
+            product.getPrice(),
+            newStock
+        );
+        products.put(id, updatedProduct);
+        return Optional.of(updatedProduct);
+    }
+
+    @Override
+    public Optional<Product> addToStock(Integer id, int quantity) {
+        Product product = products.get(id);
+        if (product == null) {
+            return Optional.empty();
+        }
+        int newStock = product.getStock() + quantity;
+        Product updatedProduct = new Product(
+            product.getId(),
+            product.getName(),
+            product.getPrice(),
+            newStock
+        );
+        products.put(id, updatedProduct);
+        return Optional.of(updatedProduct);
+    }
+
 }

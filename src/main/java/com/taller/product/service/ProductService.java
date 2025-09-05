@@ -17,4 +17,8 @@ public interface ProductService {
     Product update(Integer id, ProductUpdate productUpdate);
 
     void deleteById(Integer id);
+
+    Optional<Product> removeFromStock(Integer id, int quantity);
+
+    Optional<Product> addToStock(Integer id, int quantity);
 }

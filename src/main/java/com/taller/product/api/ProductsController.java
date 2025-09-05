@@ -55,17 +55,19 @@ public class ProductsController implements ProductsApi {
         return ResponseEntity.status(201).body(savedProduct);
     }
 
-    @Override
+    @Override 
     public ResponseEntity<Product> productsIdPurchasePost(Integer id,
             @Valid ProductsIdPurchasePostRequest productsIdPurchasePostRequest) {
-        // TODO Auto-generated method stub
-        return ProductsApi.super.productsIdPurchasePost(id, productsIdPurchasePostRequest);
+        return productService.removeFromStock(id, productsIdPurchasePostRequest.getQuantity())
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @Override
     public ResponseEntity<Product> productsIdStockPatch(Integer id,
             @Valid ProductsIdStockPatchRequest productsIdStockPatchRequest) {
-        // TODO Auto-generated method stub
-        return ProductsApi.super.productsIdStockPatch(id, productsIdStockPatchRequest);
+        return productService.addToStock(id, productsIdStockPatchRequest.getQuantity())
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }
