@@ -10,7 +10,7 @@ import lombok.Data;
 public class ProductDao {
 
     @Id
-    private String id;
+    private Integer id;
 
     private String name;
 
